@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Inayatullah | Todo App</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'Inter', sans-serif;
+    background: #05060a;
+    color: #e8e8f0;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    overflow-x: hidden;
+  }
+
+  /* Background Blobs */
+  .blob {
+    position: fixed;
+    border-radius: 50%;
+    filter: blur(120px);
+    opacity: 0.3;
+    z-index: 0;
+    animation: float 12s ease-in-out infinite;
+  }
+  .blob1 { width: 400px; height: 400px; background: #7c3aed; top: -100px; left: -100px; }
+  .blob2 { width: 350px; height: 350px; background: #06b6d4; bottom: -80px; right: -80px; animation-delay: -4s; }
+  @keyframes float {
+    0%, 100% { transform: translate(0, 0) scale(1); }
+    50% { transform: translate(40px, -40px) scale(1.1); }
+  }
+
+  /* Main App Card */
+  .app {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 520px;
+    background: rgba(255, 255, 255, 0.04);
+    backdrop-filter: blur(20px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 24px;
+    padding: 32px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+  }
+
+  h1 {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 1.8rem;
+    text-align: center;
+    margin-bottom: 6px;
+    background: linear-gradient(90deg, #a78bfa, #22d3ee);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .subtitle {
+    text-align: center;
+    color: #9a9aae;
+    font-size: 0.88rem;
+    margin-bottom: 26px;
+  }
+
+  /* Input Row */
+  .input-row {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 22px;
+  }
+  .input-row input {
+    flex: 1;
+    padding: 14px 16px;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 12px;
+    color: #fff;
+    font-size: 0.95rem;
+    outline: none;
+    transition: all 0.3s;
+  }
+  .input-row input:focus {
+    border-color: #a78bfa;
+    box-shadow: 0 0 15px rgba(167, 139, 250, 0.3);
+  }
+  .input-row input::placeholder { color: #6b6b80; }
+
+  .add-btn {
+    padding: 0 22px;
+    border: none;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #7c3aed, #06b6d4);
+    color: #fff;
+    font-weight: 600;
+    font-size: 1.3rem;
+    cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .add-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(124, 58, 237, 0.5);
+  }
+
+  /* Filters */
+  .filters {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 20px;
+    justify-content: center;
+  }
+  .filter-btn {
+    padding: 7px 16px;
+    border-radius: 20px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    color: #9a9aae;
+    font-size: 0.82rem;
+    cursor: pointer;
+    transition: all 0.3s;
+  }
+  .filter-btn.active {
+    background: linear-gradient(135deg, #7c3aed, #06b6d4);
+    color: #fff;
+    border-color: transparent;
+  }
+
+  /* Task List */
+  ul { list-style: none; display: flex; flex-direction: column; gap: 10px; max-height: 320px; overflow-y: auto; padding-right: 4px; }
+  ul::-webkit-scrollbar { width: 5px; }
+  ul::-webkit-scrollbar-thumb { background: #7c3aed; border-radius: 10px; }
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    padding: 14px 16px;
+    border-radius: 12px;
+    transition: all 0.3s;
+    animation: slideIn 0.3s ease;
+  }
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateY(-8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  li:hover {
+    border-color: rgba(167, 139, 250, 0.4);
+    background: rgba(255, 255, 255, 0.07);
+  }
+
+  /* Custom Checkbox */
+  .check {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    border: 2px solid #a78bfa;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+    font-size: 0.75rem;
+    color: transparent;
+    transition: all 0.25s;
+  }
+  li.done .check {
+    background: linear-gradient(135deg, #7c3aed, #06b6d4);
+    border-color: transparent;
+    color: #fff;
+    box-shadow: 0 0 12px rgba(167, 139, 250, 0.6);
+  }
+
+  .task-text {
+    flex: 1;
+    font-size: 0.95rem;
+    word-break: break-word;
+    transition: all 0.3s;
+  }
+  li.done .task-text {
+    text-decoration: line-through;
+    color: #6b6b80;
+  }
+
+  .delete-btn {
+    background: transparent;
+    border: none;
+    color: #6b6b80;
+    font-size: 1.1rem;
+    cursor: pointer;
+    transition: color 0.2s, transform 0.2s;
+  }
+  .delete-btn:hover {
+    color: #ec4899;
+    transform: scale(1.2);
+  }
+
+  .empty {
+    text-align: center;
+    color: #6b6b80;
+    font-size: 0.9rem;
+    padding: 25px 0;
+  }
+
+  /* Footer */
+  .footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 20px;
+    padding-top: 16px;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    font-size: 0.82rem;
+    color: #9a9aae;
+  }
+  .clear-btn {
+    background: transparent;
+    border: none;
+    color: #ec4899;
+    cursor: pointer;
+    font-size: 0.82rem;
+    font-weight: 500;
+  }
+  .clear-btn:hover { text-decoration: underline; }
+</style>
+</head>
+<body>
+
+<div class="blob blob1"></div>
+<div class="blob blob2"></div>
+
+<div class="app">
+  <h1>My Tasks ✨</h1>
+  <p class="subtitle">By Inayatullah</p>
+
+  <div class="input-row">
+    <input type="text" id="taskInput" placeholder="Add a new task..." maxlength="80">
+    <button class="add-btn" id="addBtn">+</button>
+  </div>
+
+  <div class="filters">
+    <button class="filter-btn active" data-filter="all">All</button>
+    <button class="filter-btn" data-filter="active">Active</button>
+    <button class="filter-btn" data-filter="done">Done</button>
+  </div>
+
+  <ul id="taskList"></ul>
+
+  <div class="footer">
+    <span id="countText">0 tasks left</span>
+    <button class="clear-btn" id="clearDone">Clear Completed</button>
+  </div>
+</div>
+
+<script>
+  const taskInput = document.getElementById('taskInput');
+  const addBtn = document.getElementById('addBtn');
+  const taskList = document.getElementById('taskList');
+  const countText = document.getElementById('countText');
+  const clearDone = document.getElementById('clearDone');
+  const filterBtns = document.querySelectorAll('.filter-btn');
+
+  let tasks = JSON.parse(localStorage.getItem('inayat_tasks')) || [];
+  let currentFilter = 'all';
+
+  function save() {
+    localStorage.setItem('inayat_tasks', JSON.stringify(tasks));
+  }
+
+  function render() {
+    taskList.innerHTML = '';
+
+    let filtered = tasks.filter(t => {
+      if (currentFilter === 'active') return !t.done;
+      if (currentFilter === 'done') return t.done;
+      return true;
+    });
+
+    if (filtered.length === 0) {
+      taskList.innerHTML = '<div class="empty">No tasks here yet 🌙</div>';
+    }
+
+    filtered.forEach(task => {
+      const li = document.createElement('li');
+      if (task.done) li.classList.add('done');
+
+      li.innerHTML = `
+        <div class="check" onclick="toggleTask(${task.id})">✔</div>
+        <span class="task-text">${task.text}</span>
+        <button class="delete-btn" onclick="deleteTask(${task.id})">✕</button>
+      `;
+      taskList.appendChild(li);
+    });
+
+    const left = tasks.filter(t => !t.done).length;
+    countText.textContent = `${left} task${left !== 1 ? 's' : ''} left`;
+  }
+
+  function addTask() {
+    const text = taskInput.value.trim();
+    if (!text) return;
+    tasks.unshift({ id: Date.now(), text, done: false });
+    taskInput.value = '';
+    save();
+    render();
+  }
+
+  window.toggleTask = function(id) {
+    tasks = tasks.map(t => t.id === id ? { ...t, done: !t.done } : t);
+    save();
+    render();
+  };
+
+  window.deleteTask = function(id) {
+    tasks = tasks.filter(t => t.id !== id);
+    save();
+    render();
+  };
+
+  addBtn.addEventListener('click', addTask);
+  taskInput.addEventListener('keypress', e => {
+    if (e.key === 'Enter') addTask();
+  });
+
+  clearDone.addEventListener('click', () => {
+    tasks = tasks.filter(t => !t.done);
+    save();
+    render();
+  });
+
+  filterBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      filterBtns.forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      currentFilter = btn.dataset.filter;
+      render();
+    });
+  });
+
+  render();
+</script>
+
+</body>
+</html>
